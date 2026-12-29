@@ -151,15 +151,48 @@ function onInquirySubmit(token) {
 // export
 window.onInquirySubmit = onInquirySubmit;
 
-// Header scroll behavior
+// Cockpit background fade on scroll (replaces old header scroll behavior)
+document.body.style.setProperty('--bg-op', '0');
 window.addEventListener('scroll', () => {
-    const header = document.querySelector('nav');
-    if (window.scrollY > 30) {
-        header.classList.remove('transparent');
-    } else {
-        header.classList.add('transparent');
-    }
+    const show = window.scrollY > window.innerHeight * 0.5;
+    document.body.style.setProperty('--bg-op', show ? '0.45' : '0');
 });
+
+// Hero word rotation
+(function () {
+    const words = ['say.', 'prepare.', 'prioritise.', 'decide.'];
+    const el = document.getElementById('rotWord');
+    if (!el) return;
+    let i = 0;
+    setInterval(() => {
+        el.className = 'rot rot-out';
+        setTimeout(() => {
+            i = (i + 1) % words.length;
+            el.textContent = words[i];
+            el.className = 'rot rot-in';
+        }, 350);
+    }, 2800);
+})();
+
+// Newton's cradle — swing first ball on scroll into view, repeat every 10s
+(function () {
+    const ball1 = document.querySelector('.pillar-card:nth-child(1)');
+    if (!ball1) return;
+    let timer = null;
+    function swing() {
+        ball1.classList.remove('swing');
+        void ball1.offsetWidth;
+        ball1.classList.add('swing');
+    }
+    const obs = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting) {
+            swing();
+            timer = setInterval(swing, 10000);
+            obs.disconnect();
+        }
+    }, { threshold: 0.3 });
+    obs.observe(ball1.closest('.pillars-section'));
+})();
 
 document.addEventListener('DOMContentLoaded', () => {
     // 初始化 Firebase

@@ -412,12 +412,21 @@ document.addEventListener('DOMContentLoaded', () => {
     function hideSigninModal() {
         signinModal.classList.remove('active');
         signinModal.classList.add('hidden');
+        // 取消/關閉登入 modal 時清掉殘留的 pending_billing_cycle，避免之後從 nav「Log In」
+        // 完成登入時被誤帶。正常登入成功流程會在 handleCurrentStep() 內先 append 再 removeItem，
+        // 這裡只是保險性的 idempotent 清理，不影響成功流程的帶參數行為。
+        sessionStorage.removeItem('pending_billing_cycle');
     }
 
     async function handleCurrentStep() {
         if (currentUser) {
             const idToken = await currentUser.getIdToken();
-            const url = `${consoleUrl}?token=${idToken}&setlang=${getLang()}` + (userIsNew ? `&new=1` : '');
+            let url = `${consoleUrl}?token=${idToken}&setlang=${getLang()}` + (userIsNew ? `&new=1` : '');
+            const pendingBillingCycle = sessionStorage.getItem('pending_billing_cycle');
+            if (pendingBillingCycle) {
+                url += `&billing_cycle=${pendingBillingCycle}`;
+                sessionStorage.removeItem('pending_billing_cycle');
+            }
             // do redirect to console
             console.log("do redirect to console");
             location.href = url;
@@ -456,6 +465,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnUnlockCta) {
         btnUnlockCta.addEventListener('click', handleCurrentStep);
     }
+
+    // Pricing page: Subscribe buttons share the same login flow as the nav Log In button,
+    // but also remember the chosen billing cycle so the console can preselect the plan.
+    document.querySelectorAll('[data-plan]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const cycle = btn.dataset.plan.toLowerCase();
+            sessionStorage.setItem('pending_billing_cycle', cycle);
+            handleCurrentStep();
+        });
+    });
 
     if (btnInquirySubmit) {
         btnInquirySubmit.addEventListener('click', () => {

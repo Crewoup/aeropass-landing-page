@@ -64,7 +64,6 @@
     <style>
         html.i18n-loading body { opacity: 0; pointer-events: none; }
         body { opacity: 1; transition: opacity 0.25s ease-out; }
-        #plan-preview::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(4px); }
     </style>
 </head>
 <body class="font-sans antialiased overflow-x-hidden selection:bg-captain-purple selection:text-white">
@@ -129,7 +128,7 @@
                     <div class="text-gray-500 line-through text-base mt-5">$25 / mo</div>
                     <div class="text-[44px] font-extrabold text-white leading-none mt-1">$19<span class="text-base font-normal text-gray-400"> / mo</span></div>
                     <p class="text-sm text-gray-400 mt-3 mb-7">Billed $228 annually</p>
-                    <button type="button" class="cta-capsule w-full text-center mt-auto" data-plan="Annual" data-bill="$228 annually">Subscribe</button>
+                    <button type="button" class="cta-capsule w-full text-center mt-auto" data-plan="Yearly" data-bill="$228 annually">Subscribe</button>
                     <p class="text-xs text-gray-500 text-center mt-4">Auto-renews annually</p>
                 </div>
 
@@ -228,27 +227,8 @@
         </div>
     </footer>
 
-    <!-- ═══ SUBSCRIBE PREVIEW DIALOG ═══ -->
-    <dialog id="plan-preview" class="glass-card rounded-2xl p-7 max-w-[90vw] w-[360px] text-white border border-captain-purple/40">
-        <h2 id="plan-preview-message" class="text-lg font-bold mb-2"></h2>
-        <p class="text-sm text-gray-400">Design preview only. No payment will be processed.</p>
-        <form method="dialog" class="mt-5">
-            <button type="submit" class="cta-capsule w-full text-center">Close</button>
-        </form>
-    </dialog>
-
     <!-- Scripts -->
     <script src="js/i18n.js"></script>
     <script type="module" src="js/app.js"></script>
-
-    <!-- Pricing-page-only interaction -->
-    <script>
-        document.querySelectorAll('[data-plan]').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                document.getElementById('plan-preview-message').textContent = btn.dataset.plan + ' · ' + btn.dataset.bill;
-                document.getElementById('plan-preview').showModal();
-            });
-        });
-    </script>
 </body>
 </html>

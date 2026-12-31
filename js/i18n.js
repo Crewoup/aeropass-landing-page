@@ -6,7 +6,9 @@
  * manual dev switcher (#i18n-dev-switcher) is revealed that sets `?lang=` and reloads.
  */
 (function () {
-    var SUPPORTED_LOCALES = ['en', 'es', 'ja', 'ko',
+    var SUPPORTED_LOCALES = ['en',
+        // 20261231 close other languages
+        // 'es', 'ja', 'ko',
         // 'zh-hant', 'zh-hans'
     ];
     var DEFAULT_LOCALE = 'en';

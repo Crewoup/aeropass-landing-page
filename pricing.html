@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth i18n-loading">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CaptainAI | Pricing</title>
+    <meta name="description" content="Simple, transparent pricing for CaptainAI — real airline interview questions with full model answers, grounded in aviation knowledge.">
+
+    <meta property="og:image" content="https://www.captainai.app/assets/nighttime-airplane-cockpit-over-city-lights-image.png" />
+    <meta property="og:image:width" content="960" />
+    <meta property="og:image:height" content="503" />
+
+    <link rel="icon" type="image/png" href="./assets/icon/CaptainAI_Icon_C.png">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-PK2PNN863N"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-PK2PNN863N');
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&family=DM+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'captain-purple': '#7C3AED',
+                        'captain-purple-light': '#D6BBFB',
+                        'captain-purple-glow': 'rgba(124, 58, 237, 0.3)',
+                        'captain-blue': '#3B82F6',
+                        'captain-bg': '#06080D',
+                        'captain-surface': '#080B12',
+                        'captain-card': '#12161F',
+                        'captain-popover': '#0E121A',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Roboto Mono', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <!-- reCaptcha -->
+    <script src="https://www.google.com/recaptcha/enterprise.js?render=6LeXlLYsAAAAAAuF7Sz4Ks5Pa5P1mc0nQeaDu1-z"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- i18n FOUC guard -->
+    <style>
+        html.i18n-loading body { opacity: 0; pointer-events: none; }
+        body { opacity: 1; transition: opacity 0.25s ease-out; }
+    </style>
+</head>
+<body class="font-sans antialiased overflow-x-hidden selection:bg-captain-purple selection:text-white">
+
+    <!-- ═══ NAV ═══ -->
+    <nav class="sticky top-0 z-50 border-b border-white/5 bg-[#06080D]/85 backdrop-blur-md">
+        <div class="max-w-[1200px] mx-auto px-12 py-4 flex items-center justify-between">
+            <a href="./" class="logo">CaptainAI</a>
+            <div class="flex items-center gap-4">
+                <a href="./pricing" class="text-sm font-medium hover:text-white transition-colors mr-2">Pricing</a>
+                <a href="./partners" class="text-sm font-medium hover:text-white transition-colors mr-8">Partners</a>
+                <div class="hidden relative" id="i18n-dev-switcher-wrap">
+                    <select id="i18n-dev-switcher" class="appearance-none bg-captain-bg border border-white/10 text-gray-300 text-xs rounded-lg pl-2 pr-6 py-1.5 focus:outline-none focus:ring-1 focus:ring-captain-purple" aria-label="Developer language switcher" title="Dev-only language switcher"></select>
+                </div>
+                <button type="button" id="btn-signin-nav" class="nav-login hidden">Log In</button>
+                <button type="button" id="btn-enter-nav" class="hidden text-sm font-medium text-captain-purple-light hover:text-white transition-colors">Enter</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ═══ HERO ═══ -->
+    <section class="pt-20 pb-14">
+        <div class="max-w-[1200px] mx-auto px-12 text-center">
+            <h1 class="text-4xl md:text-5xl font-black tracking-tight mb-5 leading-tight bg-gradient-to-br from-[#e0d4fa] via-[#D6BBFB] to-[#a78bfa] bg-clip-text text-transparent">Be ready for your next cockpit.</h1>
+            <p class="text-gray-400 text-lg max-w-2xl mx-auto leading-relaxed">From airline interviews to everyday aviation learning — prepare with AI built for pilots.</p>
+        </div>
+    </section>
+
+    <!-- ═══ PLANS ═══ -->
+    <section class="pb-10">
+        <div class="max-w-[1200px] mx-auto px-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+
+                <!-- Monthly -->
+                <div class="glass-card rounded-2xl p-8 flex flex-col">
+                    <h2 class="text-xl font-bold text-white mb-1">Monthly</h2>
+                    <div class="text-gray-500 line-through text-base mt-5">$39 / mo</div>
+                    <div class="text-[44px] font-extrabold text-white leading-none mt-1">$29<span class="text-base font-normal text-gray-400"> / mo</span></div>
+                    <p class="text-sm text-gray-400 mt-3 mb-7">Billed $29 monthly</p>
+                    <button type="button" class="cta-capsule w-full text-center mt-auto" data-plan="Monthly" data-bill="$29 monthly">Subscribe</button>
+                    <p class="text-xs text-gray-500 text-center mt-4">Auto-renews monthly</p>
+                </div>
+
+                <!-- Quarterly (recommended) -->
+                <div class="glass-card rounded-2xl p-8 flex flex-col relative border-2 border-captain-purple shadow-[0_0_35px_rgba(124,58,237,.25)] bg-gradient-to-b from-captain-purple/10 to-transparent">
+                    <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#38235c] border border-captain-purple text-captain-purple-light text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full whitespace-nowrap">Recommended</span>
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-xl font-bold text-white mb-1">Quarterly</h2>
+                        <span class="text-captain-purple-light bg-captain-purple/20 border border-captain-purple/40 text-xs font-bold px-2.5 py-1 rounded-md whitespace-nowrap">Save 21%</span>
+                    </div>
+                    <div class="text-gray-500 line-through text-base mt-5">$31 / mo</div>
+                    <div class="text-[44px] font-extrabold text-white leading-none mt-1">$23<span class="text-base font-normal text-gray-400"> / mo</span></div>
+                    <p class="text-sm text-gray-400 mt-3 mb-7">Billed $69 every 3 months</p>
+                    <button type="button" class="cta-capsule w-full text-center mt-auto" data-plan="Quarterly" data-bill="$69 every 3 months">Subscribe</button>
+                    <p class="text-xs text-gray-500 text-center mt-4">Auto-renews every 3 months</p>
+                </div>
+
+                <!-- Annual -->
+                <div class="glass-card rounded-2xl p-8 flex flex-col">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-xl font-bold text-white mb-1">Annual</h2>
+                        <span class="text-captain-purple-light bg-captain-purple/20 border border-captain-purple/40 text-xs font-bold px-2.5 py-1 rounded-md whitespace-nowrap">Save 34%</span>
+                    </div>
+                    <div class="text-gray-500 line-through text-base mt-5">$25 / mo</div>
+                    <div class="text-[44px] font-extrabold text-white leading-none mt-1">$19<span class="text-base font-normal text-gray-400"> / mo</span></div>
+                    <p class="text-sm text-gray-400 mt-3 mb-7">Billed $228 annually</p>
+                    <button type="button" class="cta-capsule w-full text-center mt-auto" data-plan="Yearly" data-bill="$228 annually">Subscribe</button>
+                    <p class="text-xs text-gray-500 text-center mt-4">Auto-renews annually</p>
+                </div>
+
+            </div>
+
+            <p class="text-center text-gray-500 text-xs mt-8">All prices in USD. Savings compared to monthly billing.</p>
+
+            <!-- Trust row -->
+            <div class="flex flex-wrap justify-center gap-x-10 gap-y-3 text-gray-400 text-sm mt-10">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-captain-purple-light"></i>Full access on every plan</span>
+                <span class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-captain-purple-light"></i>Cancel anytime</span>
+                <span class="flex items-center gap-2"><i class="fa-solid fa-lock text-captain-purple-light"></i>Secure checkout</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ EVERYTHING INCLUDED ═══ -->
+    <section class="pillars-section !py-20">
+        <div class="max-w-[1200px] mx-auto px-12">
+            <h2 class="text-3xl font-extrabold text-white text-center tracking-tight mb-2">Everything you need to prepare.</h2>
+            <p class="text-gray-400 text-center mb-12">All features included in every subscription.</p>
+
+            <div class="grid md:grid-cols-2 gap-x-12 gap-y-9">
+                <div class="flex gap-4">
+                    <span class="shrink-0 w-7 h-7 rounded-full border border-captain-purple-light/50 text-captain-purple-light flex items-center justify-center text-xs mt-1"><i class="fa-solid fa-check"></i></span>
+                    <div>
+                        <h3 class="font-bold text-white mb-1">Real airline question banks</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed">Technical, HR, CRM and scenario-based questions, organized by airline. Bring your own question banks and study materials, too.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <span class="shrink-0 w-7 h-7 rounded-full border border-captain-purple-light/50 text-captain-purple-light flex items-center justify-center text-xs mt-1"><i class="fa-solid fa-check"></i></span>
+                    <div>
+                        <h3 class="font-bold text-white mb-1">Full model answers</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed">Interview-ready answers in professional, spoken English, with reasoning grounded in aviation knowledge.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <span class="shrink-0 w-7 h-7 rounded-full border border-captain-purple-light/50 text-captain-purple-light flex items-center justify-center text-xs mt-1"><i class="fa-solid fa-check"></i></span>
+                    <div>
+                        <h3 class="font-bold text-white mb-1">Likely follow-ups &amp; common traps</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed">Know what interviewers may ask next, what to avoid and why it matters.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <span class="shrink-0 w-7 h-7 rounded-full border border-captain-purple-light/50 text-captain-purple-light flex items-center justify-center text-xs mt-1"><i class="fa-solid fa-check"></i></span>
+                    <div>
+                        <h3 class="font-bold text-white mb-1">Personalized HR &amp; technical preparation</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed">Refine answers around your CV, target airline, aircraft type, role and flying experience.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <span class="shrink-0 w-7 h-7 rounded-full border border-captain-purple-light/50 text-captain-purple-light flex items-center justify-center text-xs mt-1"><i class="fa-solid fa-check"></i></span>
+                    <div>
+                        <h3 class="font-bold text-white mb-1">Go deeper with aviation AI</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed">Ask Anything, explore references, clarify technical concepts and discuss any answer directly in chat.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <span class="shrink-0 w-7 h-7 rounded-full border border-captain-purple-light/50 text-captain-purple-light flex items-center justify-center text-xs mt-1"><i class="fa-solid fa-check"></i></span>
+                    <div>
+                        <h3 class="font-bold text-white mb-1">Save, edit &amp; review flashcards</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed">Build your own collection of answers and review before interviews, checks and upgrades.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ BILLING DETAILS ═══ -->
+    <section class="pb-20">
+        <div class="max-w-2xl mx-auto px-12">
+            <details class="glass-card rounded-xl p-5 text-sm text-gray-400">
+                <summary class="cursor-pointer text-captain-purple-light font-semibold">Subscription & billing details</summary>
+                <p class="mt-3 leading-relaxed">Your selected plan is charged in full at checkout and automatically renews at the end of each billing period unless canceled.</p>
+                <p class="mt-2 leading-relaxed">Cancel before your next renewal to stop future charges. You retain access until the end of your current paid billing period.</p>
+            </details>
+        </div>
+    </section>
+
+    <!-- ═══ FOOTER ═══ -->
+    <footer class="border-t border-white/5 py-9 bg-[#080B12]">
+        <div class="max-w-[1200px] mx-auto px-12 flex items-center justify-between flex-wrap gap-4">
+            <span class="footer-brand">CaptainAI</span>
+            <div class="footer-social">
+                <a href="https://x.com/_CaptainAI" target="_blank"><i class="fa-brands fa-x-twitter"></i></a>
+                <a href="https://www.instagram.com/_captainai/" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://www.threads.com/@_captainai" target="_blank"><i class="fa-brands fa-threads"></i></a>
+                <a href="https://www.linkedin.com/company/alnair-studio/" target="_blank"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+            <div class="footer-legal">
+                <a href="./privacy">Privacy</a>
+                <a href="./terms">Terms</a>
+                <span>&copy; 2026 Alnair Studio.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ═══ SIGN IN MODAL (preserved) ═══ -->
+    <div id="signin-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 sm:p-6 md:p-8">
+        <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm modal-close"></div>
+        <div class="modal-content-wrapper relative z-10 max-h-[90vh] w-full md:max-w-lg flex flex-col items-center justify-center pointer-events-none">
+            <div class="glass-card modal-container relative overflow-hidden animate-fade-in-up pointer-events-auto flex flex-col w-full">
+                <!-- Modal Header -->
+                <div class="p-6 border-b border-white/10 flex justify-between items-center shrink-0">
+                    <h3 class="text-xl font-bold font-mono" id="modal-title" data-i18n="modal.title_signin">Sign In</h3>
+                    <button class="text-gray-400 hover:text-white modal-close"><i class="fa-solid fa-xmark text-xl"></i></button>
+                </div>
+
+                <!-- Modal Content Wrapper -->
+                <div class="relative flex-1 overflow-hidden flex flex-col">
+                    <!-- Loading Mask -->
+                    <div id="modal-loading-mask" class="absolute inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] hidden items-center justify-center">
+                        <div class="flex flex-col items-center gap-4">
+                            <i class="fa-solid fa-circle-notch animate-spin-custom text-4xl text-captain-purple"></i>
+                        </div>
+                    </div>
+
+                    <!-- Modal Content -->
+                    <div class="p-8 overflow-y-auto scrollbar-hide flex-1">
+                        <!-- Step 1: Sign In -->
+                        <div id="modal-step-signin" class="space-y-6 mx-auto">
+                            <div class="grid grid-cols-2 gap-4">
+                                <button id="btn-signin-google" class="flex items-center justify-center gap-2 bg-white/5 border border-white/10 hover:bg-white/10 p-3 rounded-xl transition-all">
+                                    <i class="fa-brands fa-google text-red-500"></i>
+                                    <span class="text-xs font-bold uppercase tracking-wider" data-i18n="modal.google">Google</span>
+                                </button>
+                                <button id="btn-signin-apple" class="flex items-center justify-center gap-2 bg-white/5 border border-white/10 hover:bg-white/10 p-3 rounded-xl transition-all">
+                                    <i class="fa-brands fa-apple text-white"></i>
+                                    <span class="text-xs font-bold uppercase tracking-wider" data-i18n="modal.apple">Apple</span>
+                                </button>
+                            </div>
+                            <div class="relative flex items-center justify-center">
+                                <hr class="w-full border-white/10">
+                                <span class="absolute px-3 bg-slate-900 text-gray-500 text-[10px] font-bold uppercase tracking-widest" data-i18n="modal.or_email">or email</span>
+                            </div>
+                            <form class="space-y-4" id="form-signin">
+                                <div class="space-y-2">
+                                    <label class="text-[10px] font-bold text-gray-500 uppercase tracking-widest" data-i18n="modal.label_email">Email Address</label>
+                                    <input type="email" name="email" required class="w-full bg-slate-800/50 border border-white/10 rounded-xl p-3 text-sm focus:border-captain-purple focus:ring-1 focus:ring-captain-purple outline-none transition-all" placeholder="name@airline.com">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-[10px] font-bold text-gray-500 uppercase tracking-widest" data-i18n="modal.label_password">Password</label>
+                                    <input type="password" name="password" required class="w-full bg-slate-800/50 border border-white/10 rounded-xl p-3 text-sm focus:border-captain-purple focus:ring-1 focus:ring-captain-purple outline-none transition-all" placeholder="••••••••">
+                                </div>
+                                <button type="submit" class="w-full bg-captain-purple text-white font-bold py-3 rounded-xl transition-all transform hover:scale-[1.02] shadow-[0_0_20px_rgba(124,58,237,0.3)]" data-i18n="modal.continue">
+                                    Continue
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/i18n.js"></script>
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,339 +1,209 @@
 /**
- * Chat Typing Effect Animation
- * 實作 AI 提問、User 模擬輸入、AI 思考中、AI 回饋的打字效果
+ * QB Demo Animation — Interactive windshear question preview
+ * Renders answer cards with typewriter effect in the demo panel.
  */
 
-// English fallback demo transcript; overlaid with the translated copy from the
-// i18n language pack once it is ready (see applyI18nToChatData below).
-const chatData = {
-    initial: {
-        question: "CX888, HKG-JFK, 15 hours flight duration, Augmented Crew (4 Pilots). 6 hours into the flight over the North Pacific, the Relief Captain (currently on rest) reports severe, acute abdominal pain and persistent dizziness. Concurrently, the aircraft EICAS displays a FUEL CTR L PUMP pressure message, followed by a minor fuel imbalance. Medlink suggests potential appendicitis for the Relief Captain, requiring clinical observation.",
-        userAnswer: `I would stabilise the aircraft first and run the fuel QRH so I know the fuel situation is contained.
-At the same time, I would remove the relief captain from duty and keep him under continuous cabin crew observation with MedLink support.
-Then I would reassess the remaining three-pilot crew against two things: whether we still have a legal and sustainable FDP for the rest of the flight, and whether the fuel system abnormal changes our ETOPS or destination margin.
-If both the technical issue and the crew situation remain stable, I can continue. If either one starts reducing my safety margin, I will divert early to a suitable airport with medical support.`,
-        // aiFeedback: "Excellent. Your prioritization of attitude over airspeed is correct. By setting continuous ignition, you protect the engines from flameout, and the CRM coordination ensures the workload is shared during a high-stress phase.",
-        followUps: [
-            { 
-                id: "f1",
-                // label: "How would you handle a cabin altitude warning?", 
-                question: "If the fuel abnormal starts affecting ETOPS suitability, how does that change your continuation decision?", 
-                answer: `If the fuel abnormal starts affecting ETOPS suitability, my continuation bias changes immediately.
-At that point, I need to confirm whether the aircraft still supports the route legally and safely. If the ETOPS margin is no longer protected, I will not continue deeper into the Pacific. I will coordinate with ATC and Dispatch and divert early to the nearest suitable airport.
-The key point is that once ETOPS margin becomes uncertain, I treat that as a decision trigger, not something to manage optimistically.`
-            },
-            { 
-                id: "f2",
-                // label: "What are the specific pitch/N1 values?", 
-                question: "Which diversion field would you prefer in the North Pacific, and why?", 
-                answer: `My first preference would usually be Anchorage, because it gives me the best medical support for a possible appendicitis and the strongest engineering support for the fuel system issue.
-If time becomes more critical and a closer field is clearly suitable, then I would take the nearer option, such as Cold Bay, provided weather, runway, and support are acceptable.
-So the decision is not just nearest versus farthest. It is the best balance between medical urgency, aircraft support, and safe recovery of the operation.` 
-            }
+// English fallback demo data; overlaid with translated copy from i18n once ready.
+const demoData = [
+    {
+        question: "What is the difference between predictive and reactive windshear?",
+        title: "Predictive (PWS) vs Reactive (GPWS Mode 7)",
+        answer: "Predictive windshear uses the weather radar to detect shear ahead \u2014 it gives you time to avoid, but it needs moisture, so dry microbursts can go undetected. Reactive is GPWS Mode 7 \u2014 it uses air data and inertial sensors to detect shear you\u2019re already in. Predictive means avoid; reactive means escape.",
+        ref: "B777 FCOM 10.46, 10.11",
+        headers: ["", "Predictive (PWS)", "Reactive (Mode 7)"],
+        rows: [
+            ["System", "Weather radar (Doppler \u2014 needs moisture)", "GPWS / GPWC Mode 7"],
+            ["Envelope", "Scans below ~2,300 ft RA; alerts below ~1,200 ft RA", "Alerts below 1,500 ft RA; active from rotation"],
+            ["Caution", "Amber WINDSHEAR \u2014 \"MONITOR RADAR DISPLAY\" ~3 NM ahead", "\u2014"],
+            ["Warning (TO)", "Red WINDSHEAR \u2014 \"WINDSHEAR AHEAD, WINDSHEAR AHEAD\"", "\u2014"],
+            ["Warning (APP)", "Red WINDSHEAR \u2014 \"GO AROUND, WINDSHEAR AHEAD\" \u2264~1.5 NM", "\u2014"],
+            ["Encounter", "\u2014", "Siren + \"WINDSHEAR \u00d73\" \u2014 red WINDSHEAR on PFDs, Master WARNING"],
+            ["Key limitation", "Dry microbursts may go undetected", "No look-ahead \u2014 alerts only when in the shear"]
+        ],
+        traps: [
+            ["Reactive windshear uses weather radar", "Wrong. Predictive = radar; reactive = GPWS Mode 7, computed from air data and inertial sensors."],
+            ["Predictive windshear works in all conditions", "Wrong. It needs moisture for Doppler returns. A dry microburst produces no radar signature."]
+        ],
+        personal: ["What aircraft type are you preparing for?", "Any dry microburst scenarios from your training?"],
+        follow: [
+            { tag: "Flight Director", q: "Why do you follow the Flight Director during a windshear encounter?" },
+            { tag: "PWS Warning", q: "Would you perform a go-around or a windshear escape manoeuvre? Which procedure would you follow?" },
+            { tag: "Airspeed Loss", q: "If airspeed suddenly decreases after V1 but before VR, how would you determine when 2,000 feet of runway remains?" }
         ]
+    },
+    {
+        question: "You get a predictive windshear warning on short final \u2014 what\u2019s your decision process and how does it differ from getting a reactive alert at the same point?",
+        title: "Windshear Alert on Short Final \u2014 Predictive vs Reactive Response",
+        answer: "If I get a predictive warning on short final \u2014 amber or red \u2014 the shear is still ahead of me. I have a decision window. Red warning with \u2018GO AROUND, WINDSHEAR AHEAD\u2019: that\u2019s a go-around, no deliberation. Amber caution: I\u2019m assessing \u2014 what does the radar show, what\u2019s the trend, can I confirm with the ATIS or tower. But I\u2019m biased toward the go-around because I\u2019m low, slow, and in the approach configuration with limited energy margin. If I get a reactive alert at the same point \u2014 siren, \u2018WINDSHEAR WINDSHEAR WINDSHEAR\u2019 \u2014 there is no decision to make. I\u2019m in it. TOGA, follow the flight director pitch command, do not retract anything, fly the escape manoeuvre. The difference is fundamental: predictive gives you a decision gate; reactive takes that gate away because the event is already happening.",
+        ref: "B777 FCOM 10.46, B777 QRH Windshear Escape",
+        headers: ["", "Predictive Alert on Short Final", "Reactive Alert on Short Final"],
+        rows: [
+            ["Situation", "Shear detected ahead \u2014 not yet in it", "Aircraft is in the shear event"],
+            ["Decision", "Go-around (red) or assess + bias toward go-around (amber)", "No decision \u2014 execute escape manoeuvre"],
+            ["Action", "Go-around per SOP; consider alternate approach or hold", "TOGA, follow FD pitch guidance, do not change configuration"],
+            ["Config change", "Normal go-around \u2014 gear up, flap schedule per SOP", "Do NOT retract flaps or gear until clear of shear"],
+            ["After clear", "Assess weather, coordinate with ATC, consider delay or diversion", "Same \u2014 plus assess aircraft performance and crew state"]
+        ],
+        traps: [
+            ["Amber caution on short final \u2014 continue the approach and monitor", "Dangerous mindset. At low altitude with limited energy, the bias must be toward go-around. \u201cMonitor\u201d is not a plan."],
+            ["Reactive alert \u2014 initiate a normal go-around", "Wrong. The windshear escape manoeuvre is not a normal go-around. TOGA thrust, follow FD pitch command, no configuration changes until confirmed clear."],
+            ["Retract flaps to clean up during the escape", "Wrong. Any configuration change during shear escape risks further performance loss. Fly through it in current configuration."]
+        ],
+        personal: ["What\u2019s your airline\u2019s specific windshear go-around policy?", "Have you trained the escape manoeuvre in the sim recently?"],
+        follow: ["Predictive warning just before the threshold \u2014 go around or land?", "After the escape, ATC offers immediate re-approach \u2014 what factors?"]
+    },
+    {
+        question: "You\u2019re departing from a hot, dry airport with known microburst activity but the radar shows nothing ahead \u2014 what changes in your threat assessment and what tools do you still have?",
+        title: "Dry Microburst Departure \u2014 No Radar Return",
+        answer: "The critical recognition is that the radar showing nothing does not mean the threat is absent \u2014 it means the predictive system is blind. Dry microbursts have no precipitation, so there\u2019s no Doppler return. My primary look-ahead tool is gone. What I still have: reactive windshear \u2014 GPWS Mode 7 will still trigger if we fly into shear, because it works from air data and inertial sensors, not radar. I also have the LLWAS or TDWR if the airport has them \u2014 tower will issue wind shear advisories based on those. And I have PIREPS from preceding traffic. This changes my threat assessment: I\u2019m treating this as a confirmed threat environment, not a \u2018possible\u2019 one. That means maximum performance takeoff, review the escape manoeuvre with the PM before pushback, brief specific altitude triggers for escape initiation, and monitor tower frequency closely for any reported shear. If the reports are significant and recent, I\u2019m considering a delay.",
+        ref: "B777 FCOM 10.46 PWS Limitations, ICAO Doc 9817 Ch. 5",
+        headers: ["Tool", "Available?", "Notes"],
+        rows: [
+            ["Predictive (PWS)", "Not effective", "No moisture \u2192 no Doppler return \u2192 no alert"],
+            ["Reactive (Mode 7)", "Yes", "Works from air data + inertial \u2014 independent of moisture"],
+            ["LLWAS / TDWR", "If installed", "Ground-based; airport provides alerts via tower"],
+            ["PIREPS", "Yes", "Preceding aircraft reports; ask tower directly"],
+            ["Visual cues", "Limited", "Dust rings, virga, sudden surface wind shifts \u2014 not reliable"]
+        ],
+        traps: [
+            ["Radar is clear so the threat is low", "The most dangerous answer you can give. No return in dry conditions means the sensor is blind, not that the sky is safe."],
+            ["We have EGPWS so we\u2019re protected", "Reactive only. It tells you you\u2019re in the shear after entry. No protection before that."],
+            ["Delay departure until conditions improve", "Not wrong, but incomplete as a standalone answer. The panel wants to hear your threat assessment and what tools remain, not just avoidance."]
+        ],
+        personal: ["Does your airline have specific dry microburst procedures?", "Which airports on your route network are known for dry microbursts?"],
+        follow: ["Reactive windshear at 400 ft after takeoff \u2014 walk through the escape", "Crew ahead reports moderate shear \u2014 what\u2019s your go/delay decision?"]
     }
-};
-
-const chatBody = document.getElementById('chat-body-content');
-const chatInputText = document.getElementById('chat-input-text');
+];
 
 /**
- * 用語言包內容覆蓋 chatData 的英文預設逐字稿
+ * Apply i18n translations to demo data
  */
-function applyI18nToChatData(dict) {
-    const demo = dict && dict.chat && dict.chat.demo;
-    if (!demo) return;
-
-    if (typeof demo.question === 'string') chatData.initial.question = demo.question;
-    if (typeof demo.user_answer === 'string') chatData.initial.userAnswer = demo.user_answer;
-
-    const followUpIds = ['f1', 'f2'];
-    followUpIds.forEach((id, index) => {
-        const translated = demo.followups && demo.followups[id];
-        const target = chatData.initial.followUps[index];
-        if (!translated || !target) return;
-        if (typeof translated.question === 'string') target.question = translated.question;
-        if (typeof translated.answer === 'string') target.answer = translated.answer;
-    });
-}
-
-function t(key, fallback) {
-    return window.__i18n ? window.__i18n.t(key, fallback) : fallback;
-}
-
-/**
- * 建立打字指示器 (Typing Indicator) 的 HTML
- */
-function createTypingIndicator() {
-    const div = document.createElement('div');
-    div.id = 'ai-typing-indicator';
-    div.className = 'flex items-start gap-3 animation-fade-in';
-    div.innerHTML = `
-        <div class="bg-captain-card border border-white/5 rounded-2xl rounded-tl-none p-4 shadow-md">
-            <div class="flex gap-1.5 items-center h-5">
-                <span class="w-1.5 h-1.5 bg-gray-500 rounded-full animate-bounce [animation-duration:0.8s]"></span>
-                <span class="w-1.5 h-1.5 bg-gray-500 rounded-full animate-bounce [animation-duration:0.8s] [animation-delay:0.2s]"></span>
-                <span class="w-1.5 h-1.5 bg-gray-500 rounded-full animate-bounce [animation-duration:0.8s] [animation-delay:0.4s]"></span>
-            </div>
-        </div>
-    `;
-    return div;
-}
-
-/**
- * 建立 AI 訊息的 HTML 結構
- */
-function createAiMessageContainer() {
-    const div = document.createElement('div');
-    div.className = 'flex items-start gap-3';
-    div.innerHTML = `
-        <div class="bg-captain-card border border-white/5 rounded-2xl rounded-tl-none p-4 max-w-[90%] shadow-md">
-            <p class="text-sm text-gray-200 leading-relaxed"></p>
-        </div>
-    `;
-    return div;
-}
-
-/**
- * 建立 User 訊息的 HTML 結構
- */
-function createUserMessageContainer(text) {
-    const div = document.createElement('div');
-    div.className = 'flex items-start gap-3 justify-end';
-    div.innerHTML = `
-        <div class="bg-captain-blue/20 border border-captain-blue/30 rounded-2xl rounded-tr-none p-4 max-w-[90%] shadow-lg">
-            <p class="text-sm text-gray-200 leading-relaxed whitespace-pre-line">${text}</p>
-        </div>
-    `;
-    return div;
-}
-
-/**
- * 建立 Follow-up Questions 的 HTML 結構
- */
-function createFollowUpsContainer(followUps) {
-    const div = document.createElement('div');
-    div.className = 'mt-4 flex flex-col items-center gap-2 opacity-0 transition-opacity duration-500';
-    div.id = 'follow-up-container';
-    
-    followUps.forEach(item => {
-        const span = document.createElement('span');
-        span.className = 'bg-blue-500/10 text-blue-400 text-xs font-bold px-2 py-1 rounded border border-blue-500/20 cursor-pointer hover:bg-blue-500/20 transition-colors follow-up-btn w-full';
-        span.textContent = `${t('chat.follow_up_prefix', 'Follow-up: ')}${item.question}`;
-        span.dataset.followUpId = item.id;
-        span.onclick = () => handleFollowUpClick(item);
-        div.appendChild(span);
-    });
-    return div;
-}
-
-/**
- * 打字效果函數
- * @param {HTMLElement} element 要寫入文字的元素
- * @param {string} text 完整文字內容
- * @param {number} speed 打字速度 (ms)
- * @returns {Promise}
- */
-function typeWriter(element, text, speed = 15) {
-    return new Promise(resolve => {
-        let i = 0;
-        element.textContent = '';
-        function type() {
-            if (i < text.length) {
-                element.textContent += text.charAt(i);
-                i++;
-                // 自動捲動到底部
-                chatBody.scrollTop = chatBody.scrollHeight;
-                setTimeout(type, speed);
-            } else {
-                resolve();
-            }
-        }
-        type();
+function applyI18nToDemoData(dict) {
+    const demo = dict && dict.demo;
+    if (!demo || !Array.isArray(demo.questions)) return;
+    demo.questions.forEach((q, i) => {
+        if (!demoData[i]) return;
+        if (q.question) demoData[i].question = q.question;
+        if (q.title) demoData[i].title = q.title;
+        if (q.answer) demoData[i].answer = q.answer;
     });
 }
 
 /**
- * 模擬在 Input Box 打字的效果
- * @param {HTMLElement} element 顯示打字內容的元素
- * @param {string} text 要模擬輸入的文字
- * @param {number} maxChars 最多打多少個字就停止
- * @param {number} speed 打字速度 (ms)
- * @returns {Promise}
+ * GA tracking for follow-up clicks
  */
-function simulateInputTyping(element, text, maxChars = 80, speed = 25) {
-    return new Promise(resolve => {
-        let i = 0;
-        element.textContent = '';
-        element.classList.remove('text-gray-500');
-        element.classList.add('text-white');
-        
-        function type() {
-            if (i < text.length && i < maxChars) {
-                element.textContent += text.charAt(i);
-                i++;
-                setTimeout(type, speed);
-            } else {
-                // 打到指定字數後，補上 ... 表示還在輸入
-                element.textContent += '...';
-                setTimeout(resolve, 500);
-            }
-        }
-        type();
-    });
-}
-
-/**
- * 延遲函數
- * @param {number} ms 
- */
-const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-
-/**
- * 啟動主對話動畫流程
- */
-async function startInitialChatAnimation() {
-    if (!chatBody || !chatInputText) return;
-
-    // 清空初始內容
-    chatBody.innerHTML = '';
-    
-    // 1. AI 輸出 Question
-    const qContainer = createAiMessageContainer();
-    chatBody.appendChild(qContainer);
-    const qTextElement = qContainer.querySelector('p');
-    await typeWriter(qTextElement, chatData.initial.question, 15);
-    
-    await sleep(1000);
-
-    // 2. 模擬 User 在 Input Box 輸入 (約 80 字)
-    await simulateInputTyping(chatInputText, chatData.initial.userAnswer);
-    
-    await sleep(500);
-
-    // 3. User 訊息出現在對話框
-    const uContainer = createUserMessageContainer(chatData.initial.userAnswer);
-    chatBody.appendChild(uContainer);
-    // if it contains new line wait 50ms for rendering
-    setTimeout(() => chatBody.scrollTop = chatBody.scrollHeight, 50);
-    
-    // 重置 Input Box
-    chatInputText.textContent = t('chat.input_placeholder', 'Type your response...');
-    chatInputText.classList.remove('text-white');
-    chatInputText.classList.add('text-gray-500');
-
-    // await sleep(800);
-
-    // // 4. 顯示 AI 思考中動畫
-    // await showAiThinking();
-
-    // // 5. AI 打字輸出 Feedback
-    // const fContainer = createAiMessageContainer();
-    // chatBody.appendChild(fContainer);
-    // const fTextElement = fContainer.querySelector('p');
-    // await typeWriter(fTextElement, chatData.initial.aiFeedback, 15);
-    
-    await sleep(800);
-
-    // 6. 出現 Follow-up questions
-    showFollowUps(chatData.initial.followUps);
-}
-
-/**
- * 處理 AI 思考中效果
- */
-async function showAiThinking() {
-    const indicator = createTypingIndicator();
-    chatBody.appendChild(indicator);
-    chatBody.scrollTop = chatBody.scrollHeight;
-    
-    const thinkTime = Math.floor(Math.random() * 2000) + 3000; // 3000ms - 5000ms
-    await sleep(thinkTime);
-    
-    indicator.remove();
-}
-
-/**
- * 顯示 Follow-up Questions
- */
-function showFollowUps(followUps) {
-    const container = createFollowUpsContainer(followUps);
-    chatBody.appendChild(container);
-    setTimeout(() => {
-        container.classList.remove('opacity-0');
-        chatBody.scrollTop = chatBody.scrollHeight;
-    }, 100);
-}
-
-const followUpShowsMap = {};
-
-/**
- * 處理 Follow-up 點擊
- */
-async function handleFollowUpClick(item) {
-    // 移除現有的 Follow-up 按鈕
-    const container = document.getElementById('follow-up-container');
-    if (container) container.remove();
-
-    // 0. shows flag
-    followUpShowsMap[item.id] = true;
-
-    // 1. AI 提問 (左側)
-    const qContainer = createAiMessageContainer();
-    chatBody.appendChild(qContainer);
-    const qTextElement = qContainer.querySelector('p');
-    await typeWriter(qTextElement, item.question, 15);
-
-    await sleep(1000);
-
-    // 2. 模擬 User 在 Input Box 輸入 (約 80 字)
-    await simulateInputTyping(chatInputText, item.answer);
-    
-    await sleep(500);
-
-    // 3. User 回答出現在對話框 (右側)
-    const uContainer = createUserMessageContainer(item.answer);
-    chatBody.appendChild(uContainer);
-    chatBody.scrollTop = chatBody.scrollHeight;
-
-    // 重置 Input Box
-    chatInputText.textContent = t('chat.input_placeholder', 'Type your response...');
-    chatInputText.classList.remove('text-white');
-    chatInputText.classList.add('text-gray-500');
-
-    await sleep(800);
-    
-    // 顯示剩餘的 Follow-up
-    const remaining = chatData.initial.followUps.filter(f => !(f.id in followUpShowsMap));
-    if (remaining.length > 0) {
-        showFollowUps(remaining);
+function trackFollowupClick(question) {
+    if (typeof gtag === 'function') {
+        gtag('event', 'demo_followup_click', {
+            'question': question,
+            'page_location': window.location.href
+        });
     }
 }
 
-// 當元素進入視窗時才開始播放動畫
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            startInitialChatAnimation();
-            observer.unobserve(entry.target);
-        }
-    });
-}, { threshold: 0.5 });
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function startObserving() {
-    const chatContainer = document.querySelector('.glass-card');
-    if (chatContainer) {
-        observer.observe(chatContainer);
+let typeTimer = null;
+
+function render(i, skipAnim) {
+    const d = demoData[i];
+    const demoBody = document.getElementById('demo-body');
+    if (!demoBody || !d) return;
+
+    if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
+
+    const rows = d.rows.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('');
+
+    const follows = d.follow.map((t, j) => {
+        const item = typeof t === 'string' ? { tag: '', q: t } : t;
+        const tagHtml = item.tag ? '<span class="followup-tag">' + esc(item.tag) + '</span>' : '';
+        if (i === 0) return '<button class="followup-btn" onclick="render(' + (j + 1) + ',true)">' + tagHtml + esc(item.q) + '</button>';
+        return '<button class="followup-btn" disabled>' + tagHtml + esc(item.q) + '</button>';
+    }).join('');
+
+    const back = i > 0 ? '<button class="followup-btn" onclick="render(0,true)">Back to original question</button>' : '';
+
+    const restHtml =
+        '<div class="ac-rest" id="acRest">' +
+        '<hr>' +
+        '<div class="section-label">Likely Follow-Ups</div>' +
+        follows + back +
+        '<hr>' +
+        '<table><thead><tr>' + d.headers.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table>' +
+        '<hr>' +
+        '<div class="action-bar">' +
+        '<i class="fa-regular fa-copy"></i>' +
+        '<i class="fa-regular fa-thumbs-up"></i>' +
+        '<i class="fa-regular fa-thumbs-down"></i>' +
+        '<i class="fa-regular fa-star"></i>' +
+        '<i class="fa-solid fa-arrow-up-right-from-square"></i>' +
+        '</div>' +
+        '</div>';
+
+    const fullAnswer = esc(d.answer)
+        .replace('Predictive', '<b>Predictive</b>')
+        .replace('weather radar', '<b>weather radar</b>')
+        .replace('Reactive', '<b>Reactive</b>')
+        .replace('GPWS', '<b>GPWS</b>');
+
+    demoBody.innerHTML =
+        '<div class="qb-bubble">' + esc(d.question) + '</div>' +
+        '<div class="answer-card">' +
+        '<div class="ac-title">' + esc(d.title) + '</div>' +
+        '<div class="ac-question">' + esc(d.question) + '</div>' +
+        '<div class="section-label">What to Say</div>' +
+        '<div class="wts-text" id="wtsText"></div>' +
+        restHtml +
+        '</div>';
+
+    const wtsEl = document.getElementById('wtsText');
+    const restEl = document.getElementById('acRest');
+
+    if (skipAnim) {
+        wtsEl.innerHTML = fullAnswer;
+        restEl.classList.add('show');
+        return;
     }
+
+    // Typewriter effect
+    const plainText = d.answer;
+    let pos = 0;
+    wtsEl.innerHTML = '<span class="wts-cursor"></span>';
+    typeTimer = setInterval(() => {
+        pos += 2;
+        if (pos >= plainText.length) {
+            clearInterval(typeTimer); typeTimer = null;
+            wtsEl.innerHTML = fullAnswer;
+            setTimeout(() => restEl.classList.add('show'), 200);
+            return;
+        }
+        wtsEl.innerHTML = esc(plainText.slice(0, pos)) + '<span class="wts-cursor"></span>';
+    }, 20);
 }
 
-// Wait for the translated demo transcript before arming the scroll-triggered
-// animation, so the chat never plays back in the wrong language.
+// Make render globally accessible for onclick handlers
+window.render = render;
+
+// Start demo when card scrolls into view
+function startDemoObserver() {
+    const demoCard = document.getElementById('demo-card');
+    if (!demoCard) return;
+
+    const obs = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) {
+            render(0);
+            obs.disconnect();
+        }
+    }, { threshold: 0.3 });
+    obs.observe(demoCard);
+}
+
+// Wait for i18n before starting
 if (window.__i18nOnReady) {
     window.__i18nOnReady((dict) => {
-        applyI18nToChatData(dict);
-        startObserving();
+        applyI18nToDemoData(dict);
+        startDemoObserver();
     });
 } else {
-    document.addEventListener('DOMContentLoaded', startObserving);
+    document.addEventListener('DOMContentLoaded', startDemoObserver);
 }
